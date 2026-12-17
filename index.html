@@ -4,114 +4,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Building...</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300;400&display=swap" rel="stylesheet">
+    <meta name="description" content="Siblings building great things.">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="dark">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dahdah.com/">
+    <meta property="og:title" content="Dahdah">
+    <meta property="og:description" content="Siblings building great things.">
+    <meta name="twitter:card" content="summary">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='black'/><text x='16' y='24' font-family='monospace' font-size='24' font-weight='bold' fill='white' text-anchor='middle'>D</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
     <style>
-        /* Reset and base styles */
         * {
             margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            background-color: black;
-            color: white;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            background: #000;
+            color: #fff;
             font-family: 'JetBrains Mono', monospace;
             font-weight: 200;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 1rem;
             letter-spacing: -0.02em;
         }
 
-        .container {
-            max-width: 1200px;
-            width: 100%;
+        ::selection {
+            background: #fff;
+            color: #000;
+        }
+
+        h1 {
+            font-size: clamp(1rem, 4vw, 2.5rem);
+            font-weight: inherit;
+            line-height: 1.3;
             text-align: center;
         }
 
-        .loading-text {
-            font-size: clamp(1.25rem, 3.5vw, 2.5rem);
-            line-height: 1.3;
-            margin-bottom: 0.5rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            font-weight: 200;
+        .spinner {
+            display: inline-block;
+            width: 1ch;
+            margin-right: 1ch;
+            color: #888;
         }
 
-        .dots {
-            display: inline-flex;
-            margin-left: 0.25rem;
-            font-weight: 300;
+        /* Fixed width (longest word + cursor) so the line doesn't shift as words change */
+        .word {
+            display: inline-block;
+            width: 15ch;
+            text-align: left;
         }
 
-        .dot {
-            opacity: 0;
-            animation: fade 2.5s infinite ease-in-out;
-            animation-fill-mode: both;
-            margin: 0 0.1em;
+        .cursor {
+            animation: blink 1s step-end infinite;
         }
 
-        .dot:nth-child(2) {
-            animation-delay: 0.8s;
+        /* Solid while typing, like a real terminal */
+        .typing .cursor {
+            animation: none;
         }
 
-        .dot:nth-child(3) {
-            animation-delay: 1.6s;
+        @keyframes blink {
+            50% { opacity: 0; }
         }
 
-        @keyframes fade {
-            0%, 100% { 
-                opacity: 0; 
-                transform: translateY(0); 
-            }
-            50% { 
-                opacity: 1; 
-                transform: translateY(-0.2em); 
-            }
-        }
-
-        /* Responsive breakpoints */
-        @media (max-width: 768px) {
-            .loading-text {
-                font-size: clamp(1rem, 4.5vw, 1.75rem);
-            }
-        }
-
-        @media (max-width: 480px) {
-            .loading-text {
-                font-size: clamp(0.875rem, 5vw, 1.25rem);
-            }
-            
-            body {
-                padding: 0.5rem;
-            }
-        }
-
-        /* Support for reduced motion */
         @media (prefers-reduced-motion: reduce) {
-            .dot {
-                animation: none;
-                opacity: 1;
-            }
+            .cursor { animation: none; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1 class="loading-text">
-            Siblings Building Great Things
-            <span class="dots">
-                <span class="dot">.</span>
-                <span class="dot">.</span>
-                <span class="dot">.</span>
-            </span>
-        </h1>
-    </div>
+    <h1 aria-label="Siblings Building Great Things"><span class="spinner" aria-hidden="true">⠋</span><span aria-hidden="true">Siblings Building <span class="word"><span class="text">Great Things</span><span class="cursor">_</span></span></span></h1>
+
+    <script>
+        // Words to rotate through; keep each at 14 characters or fewer.
+        const words = [
+            'Great Things',
+            'Funds',
+            'Infrastructure',
+            'Software',
+            'Credit',
+            'Networks',
+            'Rails',
+            'Arbitrage',
+            'Energy',
+            'Blocks',
+            'Bridges',
+            'Teams',
+            'Minerals',
+            'Agriculture',
+            'Finance',
+            'Real Estate',
+            'Oil',
+            'High Frequency Trading',
+            'Morgages',
+            'Fiber',
+            'Lending',
+            'Legacies',
+            'Ventures',
+            'Platforms',
+            'the Future',
+        ];
+
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const spinner = document.querySelector('.spinner');
+            const frames = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
+            let f = 0;
+            setInterval(() => spinner.textContent = frames[f = (f + 1) % frames.length], 250);
+
+            const word = document.querySelector('.word');
+            const el = document.querySelector('.text');
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            const show = text => el.textContent = text;
+
+            (async () => {
+                for (let i = 0; ; i = (i + 1) % words.length) {
+                    await sleep(i === 0 ? 7000 : 2500); // hold "Great Things" longer
+                    word.classList.add('typing');
+                    const current = words[i];
+                    for (let n = current.length - 1; n >= 0; n--) { show(current.slice(0, n)); await sleep(40); }
+                    await sleep(300);
+                    const next = words[(i + 1) % words.length];
+                    for (let n = 1; n <= next.length; n++) { show(next.slice(0, n)); await sleep(90); }
+                    word.classList.remove('typing');
+                }
+            })();
+        }
+    </script>
 </body>
 </html>
